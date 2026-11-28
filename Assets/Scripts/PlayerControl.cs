@@ -29,7 +29,7 @@ public class PlayerControl : MonoBehaviour
 	int coin = 0;
 	[SerializeField] TMP_Text coinText;
 	[Header("Goal Chest")]
-	[SerializeField] GameObject treasureChest;
+	[SerializeField] GameObject treasureChest, winUI; // winUI = หน้า You Win
 
 	[Header("Fall / Game Over")]
 	[SerializeField] GameObject restartUI;
@@ -255,7 +255,7 @@ public class PlayerControl : MonoBehaviour
 			isPaused = true;
 			rb.linearVelocity = Vector2.zero;
 			Time.timeScale = 0f;
-			Debug.Log("เก็บเหรียญครบและชนกล่องแล้ว - เกม Pause!");
+			if (winUI != null) winUI.SetActive(true); // เปิดหน้า You Win
 		}
 	}
 	void UpdateCoinUI()

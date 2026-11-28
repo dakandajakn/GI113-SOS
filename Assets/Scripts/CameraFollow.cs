@@ -16,15 +16,15 @@ public class CameraFollow : MonoBehaviour
 	void LateUpdate()
 	{
 		if (target == null) return;
-		
+		float halfWidth = Camera.main.orthographicSize * Camera.main.aspect; // ครึ่งความกว้างที่กล้องมองเห็น
 		float desiredX = target.position.x + offset.x;
 
-		if (lockLeftScroll && transform.position.x > minX)
+		if (lockLeftScroll && transform.position.x - halfWidth > minX)
 		{
-			minX = transform.position.x;
+			minX = transform.position.x - halfWidth;
 		}
 
-		float clampedX = Mathf.Clamp(desiredX, minX, maxX);
+		float clampedX = Mathf.Clamp(desiredX, minX + halfWidth, maxX - halfWidth); // ขอบกล้องไม่เลยขอบฉาก
 
 		float desiredY = followY ? (target.position.y + offset.y) : offset.y;
 
