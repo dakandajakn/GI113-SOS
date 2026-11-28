@@ -33,6 +33,11 @@ public class PlayerControl : MonoBehaviour
 
 	[Header("Fall / Game Over")]
 	[SerializeField] GameObject restartUI;
+
+	[Header("Sound (เสียง)")]
+	[SerializeField] AudioSource sfxSource; // ลำโพงเล่นเสียงเอฟเฟกต์
+	[SerializeField] AudioSource bgmSource; // ลำโพงเพลงพื้นหลัง (วนเล่นเอง)
+	[SerializeField] AudioClip jumpSound, coinSound, hurtSound, gameOverSound, winSound;
 	bool isGrounded = true;
 	bool isPaused = false;
 	Rigidbody2D rb;
@@ -81,6 +86,7 @@ public class PlayerControl : MonoBehaviour
 				isClimbing = false;
 				rb.gravityScale = originalGravity;
 				rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+				PlaySound(jumpSound);
 			}
 		}
 		else
@@ -90,6 +96,7 @@ public class PlayerControl : MonoBehaviour
 			if (InputSystem.actions.FindAction("Jump").WasPressedThisFrame() && isGrounded)
 			{
 				rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+				PlaySound(jumpSound);
 			}
 		}
 
@@ -122,6 +129,7 @@ public class PlayerControl : MonoBehaviour
 			coin++;
 			Destroy(collision.gameObject);
 			UpdateCoinUI();
+			PlaySound(coinSound);
 
 			if (coin >= totalCoin && treasureChest != null)
 			{
@@ -188,6 +196,7 @@ public class PlayerControl : MonoBehaviour
 			}
 			else
 			{
+				PlaySound(hurtSound);
 				isClimbing = false;
 				rb.gravityScale = originalGravity;
 				float knockDir = (transform.position.x < hitObject.transform.position.x) ? -1f : 1f;
@@ -239,6 +248,9 @@ public class PlayerControl : MonoBehaviour
 		rb.linearVelocity = Vector2.zero;
 		Time.timeScale = 0f;
 
+		if (bgmSource != null) bgmSource.Stop(); // หยุดเพลงพื้นหลัง
+		PlaySound(gameOverSound);
+
 		if (restartUI != null)
 		{
 			restartUI.SetActive(true);
@@ -256,6 +268,17 @@ public class PlayerControl : MonoBehaviour
 			rb.linearVelocity = Vector2.zero;
 			Time.timeScale = 0f;
 			if (winUI != null) winUI.SetActive(true); // เปิดหน้า You Win
+			if (bgmSource != null) bgmSource.Stop(); // หยุดเพลงพื้นหลัง
+			PlaySound(winSound);
+		}
+	}
+	// เล่นเสียง 1 ครั้ง (ถ้าใส่ลำโพงและไฟล์เสียงไว้แล้ว)
+	// PlayOneShot ยังเล่นได้แม้ Time.timeScale = 0 (ตอนแพ้/ชนะ)
+	void PlaySound(AudioClip clip)
+	{
+		if (sfxSource != null && clip != null)
+		{
+			sfxSource.PlayOneShot(clip);
 		}
 	}
 	void UpdateCoinUI()
